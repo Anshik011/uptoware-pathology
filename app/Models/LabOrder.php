@@ -7,7 +7,12 @@ use Illuminate\Database\Eloquent\Model;
 class LabOrder extends Model
 {
     protected $guarded = ['id'];
-    protected $casts = ['tat_due_at' => 'datetime', 'completed_at' => 'datetime', 'verified_at' => 'datetime', 'approved_at' => 'datetime', 'is_repeat' => 'boolean'];
+    protected $casts = ['tat_due_at' => 'datetime', 'completed_at' => 'datetime', 'verified_at' => 'datetime', 'approved_at' => 'datetime', 'is_repeat' => 'boolean', 'is_locked' => 'boolean'];
+
+    public function isSignedOff(): bool
+    {
+        return (bool) $this->is_locked || in_array($this->status, ['Approved', 'Delivered'], true);
+    }
 
     public function branch() { return $this->belongsTo(Branch::class); }
     public function sample() { return $this->belongsTo(Sample::class); }

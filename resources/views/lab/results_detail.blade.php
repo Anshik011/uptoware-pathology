@@ -119,6 +119,24 @@
 
     <form method="POST" action="{{ route('lab.results.save', $labOrder) }}" class="p-6">
         @csrf
+        @php $isLocked = $labOrder->isSignedOff(); @endphp
+
+        @if($isLocked)
+            <div class="mb-5 p-4 rounded-xl bg-emerald-50 border border-emerald-200 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                <div>
+                    <div class="text-sm font-bold text-emerald-900">Digitally Signed Off & Locked</div>
+                    <div class="text-xs text-emerald-700 mt-0.5">
+                        Signed by <strong>{{ $labOrder->approved_by }}</strong> on {{ optional($labOrder->approved_at)->format('d M Y, h:i A') }}.
+                        Post-approval edits are permanently disabled.
+                    </div>
+                </div>
+                @if($labOrder->signature_hash)
+                    <div class="text-[11px] font-mono bg-white px-2.5 py-1.5 rounded-lg border border-emerald-200 text-emerald-800">
+                        SHA-256: {{ substr($labOrder->signature_hash, 0, 16) }}…
+                    </div>
+                @endif
+            </div>
+        @endif
         @if($labOrder->test->parameters->isNotEmpty())
             <div class="overflow-x-auto mb-6">
                 <table class="w-full text-sm text-left">
@@ -150,7 +168,8 @@
                                     <div class="flex items-center gap-1.5">
                                         <input type="text" name="results[{{ $param->id }}]" value="{{ $existing->result_value ?? '' }}"
                                                placeholder="Enter value..."
-                                               class="w-36 px-3.5 py-2 text-sm font-bold border border-slate-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-teal-500/30 focus:border-teal-500">
+                                               @disabled($isLocked) @readonly($isLocked)
+                                               class="w-36 px-3.5 py-2 text-sm font-bold border border-slate-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-teal-500/30 focus:border-teal-500 {{ $isLocked ? 'bg-slate-100 text-slate-600 cursor-not-allowed' : '' }}">
                                     </div>
                                 </td>
                                 <td class="py-3 px-4 text-xs font-medium text-slate-500">{{ $param->unit }}</td>
@@ -195,20 +214,28 @@
                 @endif
             </div>
 
-            <div class="flex items-center gap-2">
-                <button name="action_type" value="save"
-                        class="px-4 py-2.5 rounded-xl border border-slate-300 bg-white hover:bg-slate-50 text-xs font-semibold text-slate-700 shadow-2xs transition cursor-pointer">
-                    Save Draft
-                </button>
-                <button name="action_type" value="verify"
-                        class="px-4 py-2.5 rounded-xl bg-sky-600 hover:bg-sky-700 text-white text-xs font-semibold shadow-2xs transition cursor-pointer">
-                    Technician Verify
-                </button>
-                <button name="action_type" value="approve"
-                        class="px-5 py-2.5 rounded-xl bg-teal-600 hover:bg-teal-700 text-white text-xs font-semibold shadow-xs transition cursor-pointer">
-                    Pathologist Approve & Sign
-                </button>
-            </div>
+            @if(!$isLocked)
+                <div class="flex items-center gap-2">
+                    <button name="action_type" value="save"
+                            class="px-4 py-2.5 rounded-xl border border-slate-300 bg-white hover:bg-slate-50 text-xs font-semibold text-slate-700 shadow-2xs transition cursor-pointer">
+                        Save Draft
+                    </button>
+                    <button name="action_type" value="verify"
+                            class="px-4 py-2.5 rounded-xl bg-sky-600 hover:bg-sky-700 text-white text-xs font-semibold shadow-2xs transition cursor-pointer">
+                        Technician Verify
+                    </button>
+                    @if(auth()->user()?->isChiefPathologist())
+                        <button name="action_type" value="approve"
+                                class="px-5 py-2.5 rounded-xl bg-teal-600 hover:bg-teal-700 text-white text-xs font-semibold shadow-xs transition cursor-pointer">
+                            Pathologist Approve & Sign
+                        </button>
+                    @endif
+                </div>
+            @else
+                <div class="text-xs font-semibold text-emerald-700 bg-emerald-50 border border-emerald-200 px-3.5 py-2 rounded-xl">
+                    Report Locked — Post-Approval Edits Disabled
+                </div>
+            @endif
         </div>
     </form>
 </div>

@@ -79,22 +79,18 @@
     <!-- Footer with QR Code & Pathologist E-Signature -->
     <div class="flex justify-between items-end pt-6 border-t border-slate-200">
         <div class="flex items-center gap-3">
-            <!-- Deterministic Visual QR SVG -->
-            <svg class="w-16 h-16 border border-slate-300 p-1 rounded bg-white" viewBox="0 0 21 21" fill="currentColor">
-                <rect x="1" y="1" width="5" height="5" fill="none" stroke="currentColor" stroke-width="1"/>
-                <rect x="2.5" y="2.5" width="2" height="2"/>
-                <rect x="15" y="1" width="5" height="5" fill="none" stroke="currentColor" stroke-width="1"/>
-                <rect x="16.5" y="2.5" width="2" height="2"/>
-                <rect x="1" y="15" width="5" height="5" fill="none" stroke="currentColor" stroke-width="1"/>
-                <rect x="2.5" y="16.5" width="2" height="2"/>
-                <rect x="8" y="2" width="2" height="2"/><rect x="11" y="4" width="2" height="2"/>
-                <rect x="8" y="8" width="4" height="4"/><rect x="14" y="9" width="2" height="3"/>
-                <rect x="9" y="14" width="3" height="2"/><rect x="15" y="15" width="4" height="4"/>
-            </svg>
+            @php
+                $verifyUrl = route('reports.verify', $labReport->verification_code);
+                $qrDataUri = (new \chillerlan\QRCode\QRCode())->render($verifyUrl);
+            @endphp
+            <img src="{{ $qrDataUri }}" alt="QR Verification Code" class="w-16 h-16 border border-slate-300 p-0.5 rounded bg-white">
             <div class="text-[11px] text-slate-500">
                 <div class="font-semibold text-slate-700">Scan QR to Verify Authenticity</div>
-                <div class="font-mono">{{ $labReport->verification_code }}</div>
-                <div>End of Diagnostic Report</div>
+                <div class="font-mono font-bold text-teal-700">{{ $labReport->verification_code }}</div>
+                <a href="{{ $verifyUrl }}" target="_blank" class="no-print text-[10px] text-teal-600 hover:underline">{{ $verifyUrl }}</a>
+                @if($labReport->signature_hash)
+                    <div class="text-[10px] font-mono text-slate-400">Sig: {{ substr($labReport->signature_hash, 0, 14) }}</div>
+                @endif
             </div>
         </div>
         <div class="text-right">

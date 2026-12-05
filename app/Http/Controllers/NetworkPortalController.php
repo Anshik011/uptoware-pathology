@@ -8,6 +8,8 @@ use App\Models\Doctor;
 use App\Models\LabReport;
 use App\Models\Patient;
 use App\Models\Sample;
+use App\Services\BranchContext;
+use App\Services\DoctorSettlementService;
 use App\Services\LabAudit;
 use Illuminate\Http\Request;
 
@@ -17,6 +19,32 @@ class NetworkPortalController extends Controller
     {
         $doctors = Doctor::withCount('samples')->orderBy('name')->get();
         return view('network.doctors', compact('doctors'));
+    }
+
+    public function doctorSettlements(Request $request)
+    {
+        $month = $request->get('month', now()->format('Y-m'));
+        $branchId = BranchContext::activeBranchId();
+        $rows = DoctorSettlementService::calculate($month, $branchId);
+        $totalGross = $rows->sum('gross_billed');
+        $totalCommission = $rows->sum('commission_amount');
+
+        return view('network.settlements', compact('month', 'rows', 'totalGross', 'totalCommission'));
+    }
+
+    public function exportDoctorSettlements(Request $request)
+    {
+        $month = $request->get('month', now()->format('Y-m'));
+        $branchId = BranchContext::activeBranchId();
+        $rows = DoctorSettlementService::calculate($month, $branchId);
+        $csv = DoctorSettlementService::toCsv($month, $rows);
+
+        LabAudit::log('Exported Doctor Settlements', 'Doctor Management', "SETTLE-{$month}", "CSV exported ({$rows->count()} doctors).");
+
+        return response($csv, 200, [
+            'Content-Type' => 'text/csv',
+            'Content-Disposition' => "attachment; filename=\"uptoware-doctor-settlements-{$month}.csv\"",
+        ]);
     }
 
     public function storeDoctor(Request $request)

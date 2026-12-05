@@ -12,6 +12,7 @@ use App\Models\Patient;
 use App\Models\Payment;
 use App\Models\Test;
 use App\Models\TestPackage;
+use App\Services\BranchContext;
 use App\Services\LabAudit;
 use Illuminate\Http\Request;
 
@@ -20,24 +21,26 @@ class BillingController extends Controller
     public function index(Request $request)
     {
         $status = $request->get('status');
+        $branchId = BranchContext::activeBranchId();
         $invoices = Invoice::with(['branch', 'patient', 'doctor', 'corporate', 'items', 'payments'])
+            ->when($branchId, fn ($q) => $q->where('branch_id', $branchId))
             ->when($status, fn ($q) => $q->where('payment_status', $status))
             ->latest()
             ->paginate(15);
 
-        $patients = Patient::where('is_merged', false)->orderBy('name')->get();
+        $patients = Patient::where('is_merged', false)->when($branchId, fn ($q) => $q->where('branch_id', $branchId))->orderBy('name')->get();
         $doctors = Doctor::where('status', 'Active')->orderBy('name')->get();
-        $branches = Branch::where('is_active', true)->get();
+        $branches = Branch::where('is_active', true)->when($branchId, fn ($q) => $q->where('id', $branchId))->get();
         $corporates = Corporate::where('status', 'Active')->get();
         $tests = Test::where('is_active', true)->orderBy('name')->get();
         $packages = TestPackage::where('is_active', true)->orderBy('name')->get();
         $coupons = Coupon::where('is_active', true)->get();
 
         $summary = [
-            'today_cash' => Payment::whereDate('paid_at', today())->where('payment_method', 'Cash')->sum('amount'),
-            'today_upi_card' => Payment::whereDate('paid_at', today())->whereIn('payment_method', ['UPI', 'Card', 'Bank Transfer'])->sum('amount'),
-            'outstanding' => Invoice::whereIn('payment_status', ['Unpaid', 'Partial'])->sum('balance_amount'),
-            'branch_revenue' => Branch::withSum('payments', 'amount')->get(),
+            'today_cash' => Payment::whereDate('paid_at', today())->when($branchId, fn ($q) => $q->where('branch_id', $branchId))->where('payment_method', 'Cash')->sum('amount'),
+            'today_upi_card' => Payment::whereDate('paid_at', today())->when($branchId, fn ($q) => $q->where('branch_id', $branchId))->whereIn('payment_method', ['UPI', 'Card', 'Bank Transfer'])->sum('amount'),
+            'outstanding' => Invoice::when($branchId, fn ($q) => $q->where('branch_id', $branchId))->whereIn('payment_status', ['Unpaid', 'Partial'])->sum('balance_amount'),
+            'branch_revenue' => Branch::when($branchId, fn ($q) => $q->where('id', $branchId))->withSum('payments', 'amount')->get(),
         ];
 
         return view('billing.index', compact(

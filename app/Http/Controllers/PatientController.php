@@ -6,6 +6,7 @@ use App\Models\Branch;
 use App\Models\Corporate;
 use App\Models\Patient;
 use App\Models\PatientDocument;
+use App\Services\BranchContext;
 use App\Services\LabAudit;
 use Illuminate\Http\Request;
 
@@ -14,19 +15,24 @@ class PatientController extends Controller
     public function index(Request $request)
     {
         $search = $request->get('q');
+        $branchId = BranchContext::activeBranchId();
         $patients = Patient::with(['branch', 'corporate', 'familyHead'])
             ->where('is_merged', false)
-            ->when($search, fn ($q) => $q->where('name', 'like', "%{$search}%")
-                ->orWhere('uhid', 'like', "%{$search}%")
-                ->orWhere('phone', 'like', "%{$search}%"))
+            ->when($branchId, fn ($q) => $q->where('branch_id', $branchId))
+            ->when($search, fn ($q) => $q->where(function ($sub) use ($search) {
+                $sub->where('name', 'like', "%{$search}%")
+                    ->orWhere('uhid', 'like', "%{$search}%")
+                    ->orWhere('phone', 'like', "%{$search}%");
+            }))
             ->latest()
             ->paginate(15);
 
-        $branches = Branch::where('is_active', true)->get();
+        $branches = Branch::where('is_active', true)->when($branchId, fn ($q) => $q->where('id', $branchId))->get();
         $corporates = Corporate::where('status', 'Active')->get();
 
         // Detect potential duplicates by matching phone + name
         $duplicates = Patient::where('is_merged', false)
+            ->when($branchId, fn ($q) => $q->where('branch_id', $branchId))
             ->selectRaw('phone, name, COUNT(*) as cnt')
             ->groupBy('phone', 'name')
             ->having('cnt', '>', 1)

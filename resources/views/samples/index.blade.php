@@ -128,6 +128,12 @@
                                     @endforeach
                                     <span class="ml-1.5 font-mono text-[10px] text-slate-700">{{ $s->barcode_value }}</span>
                                 </div>
+                                <div class="mt-1.5">
+                                    <a href="{{ route('samples.label', $s) }}" target="_blank"
+                                       class="inline-flex items-center gap-1 px-2 py-1 rounded bg-teal-50 hover:bg-teal-100 text-teal-700 border border-teal-200 text-[11px] font-semibold transition">
+                                        Print Tube Label
+                                    </a>
+                                </div>
                             </td>
                             <td class="px-4 py-3">
                                 <div class="font-semibold text-slate-900">{{ $s->patient->name }}</div>

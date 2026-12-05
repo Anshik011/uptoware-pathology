@@ -18,10 +18,15 @@ Route::get('/login', [AuthController::class, 'showLogin'])->name('login');
 Route::post('/login', [AuthController::class, 'login'])->name('login.post');
 Route::post('/logout', [AuthController::class, 'logout'])->name('logout');
 
+// Public QR Report Verification (No Auth Required)
+Route::get('/verify', [LabWorkflowController::class, 'verifyLookup'])->name('reports.verify.lookup');
+Route::get('/verify/{code}', [LabWorkflowController::class, 'verifyReport'])->name('reports.verify');
+
 // Protected Diagnostic Lab System (Requires Login & Role Access)
 Route::middleware(['auth', 'role.access'])->group(function () {
-    // Quick Demo Role Switcher
+    // Quick Demo Role Switcher & Branch Switcher
     Route::post('/switch-role', [AuthController::class, 'switchRole'])->name('switch.role');
+    Route::post('/switch-branch', [AuthController::class, 'switchBranch'])->name('branch.switch');
 
     // 1. Dashboard & Global Search
     Route::get('/', [DashboardController::class, 'index'])->name('dashboard');
@@ -49,6 +54,7 @@ Route::middleware(['auth', 'role.access'])->group(function () {
     Route::get('/samples', [SampleController::class, 'index'])->name('samples.index');
     Route::post('/samples', [SampleController::class, 'store'])->name('samples.store');
     Route::patch('/samples/{sample}/status', [SampleController::class, 'updateStatus'])->name('samples.status');
+    Route::get('/samples/{sample}/label', [SampleController::class, 'printLabel'])->name('samples.label');
     Route::get('/phlebotomy', [SampleController::class, 'phlebotomy'])->name('phlebotomy.index');
     Route::post('/phlebotomy', [SampleController::class, 'storeHomeCollection'])->name('phlebotomy.store');
     Route::patch('/phlebotomy/{homeCollection}/status', [SampleController::class, 'updateHomeCollection'])->name('phlebotomy.status');
@@ -85,6 +91,8 @@ Route::middleware(['auth', 'role.access'])->group(function () {
     // 4, 18, 19, 20, 21. Doctors, Corporates, Branches & Portals
     Route::get('/doctors', [NetworkPortalController::class, 'doctors'])->name('network.doctors');
     Route::post('/doctors', [NetworkPortalController::class, 'storeDoctor'])->name('network.doctors.store');
+    Route::get('/doctors/settlements', [NetworkPortalController::class, 'doctorSettlements'])->name('network.doctors.settlements');
+    Route::get('/doctors/settlements/export', [NetworkPortalController::class, 'exportDoctorSettlements'])->name('network.doctors.settlements.export');
     Route::get('/corporates', [NetworkPortalController::class, 'corporates'])->name('network.corporates');
     Route::post('/corporates', [NetworkPortalController::class, 'storeCorporate'])->name('network.corporates.store');
     Route::get('/branches', [NetworkPortalController::class, 'branches'])->name('network.branches');
@@ -108,6 +116,7 @@ Route::middleware(['auth', 'role.access'])->group(function () {
     Route::patch('/crm/tickets/{ticket}', [AdminController::class, 'updateTicket'])->name('admin.crm.tickets.update');
     Route::get('/compliance', [AdminController::class, 'compliance'])->name('admin.compliance');
     Route::post('/compliance/backup', [AdminController::class, 'triggerBackup'])->name('admin.compliance.backup');
+    Route::get('/compliance/backup/{backup}/download', [AdminController::class, 'downloadBackup'])->name('admin.compliance.backup.download');
     Route::get('/integrations', [AdminController::class, 'integrations'])->name('admin.integrations');
     Route::post('/integrations/{integrationConfig}/test', [AdminController::class, 'testIntegration'])->name('admin.integrations.test');
 });

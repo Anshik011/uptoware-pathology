@@ -9,7 +9,7 @@ use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Foundation\Auth\User as Authenticatable;
 use Illuminate\Notifications\Notifiable;
 
-#[Fillable(['name', 'email', 'password', 'role', 'is_active', 'phone', 'department_id'])]
+#[Fillable(['name', 'email', 'password', 'role', 'is_active', 'branch_id', 'phone', 'department_id'])]
 #[Hidden(['password', 'remember_token'])]
 class User extends Authenticatable
 {
@@ -23,6 +23,11 @@ class User extends Authenticatable
             'password' => 'hashed',
             'is_active' => 'boolean',
         ];
+    }
+
+    public function branch()
+    {
+        return $this->belongsTo(Branch::class);
     }
 
     public function isChiefPathologist(): bool
@@ -61,6 +66,7 @@ class User extends Authenticatable
                 'samples.index',
                 'samples.store',
                 'samples.status',
+                'samples.label',
                 'lab.departments',
                 'lab.worklist',
                 'lab.worklist.update',
@@ -105,6 +111,7 @@ class User extends Authenticatable
                 'samples.index',
                 'samples.store',
                 'samples.status',
+                'samples.label',
                 'phlebotomy.index',
                 'phlebotomy.store',
                 'phlebotomy.status',
@@ -115,6 +122,8 @@ class User extends Authenticatable
                 'catalog.packages.store',
                 'network.doctors',
                 'network.doctors.store',
+                'network.doctors.settlements',
+                'network.doctors.settlements.export',
                 'network.corporates',
                 'network.corporates.store',
                 'portal.doctor',

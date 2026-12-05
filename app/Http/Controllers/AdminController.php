@@ -6,13 +6,16 @@ use App\Models\AuditLog;
 use App\Models\Branch;
 use App\Models\ComplianceDoc;
 use App\Models\CrmLead;
+use App\Models\DbBackup;
 use App\Models\Department;
 use App\Models\Employee;
 use App\Models\FinanceTransaction;
 use App\Models\IntegrationConfig;
 use App\Models\SupportTicket;
+use App\Services\DatabaseBackupService;
 use App\Services\LabAudit;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Storage;
 
 class AdminController extends Controller
 {
@@ -266,13 +269,24 @@ class AdminController extends Controller
         $auditLogs = AuditLog::latest()->paginate(20);
         $docs = ComplianceDoc::with('branch')->get();
         $branches = Branch::all();
-        return view('admin.compliance', compact('auditLogs', 'docs', 'branches'));
+        $backups = DbBackup::latest()->take(10)->get();
+        return view('admin.compliance', compact('auditLogs', 'docs', 'branches', 'backups'));
     }
 
     public function triggerBackup()
     {
-        LabAudit::log('Database Backup', 'Compliance & Admin', 'DB-PATHOLOGY', 'Manual snapshot verified for NABL retention policy.');
-        return back()->with('success', 'Database snapshot & audit log backup completed.');
+        $backup = DatabaseBackupService::run(auth()->user()?->name ?? 'Manual Admin');
+        return back()->with('success', "Backup {$backup->filename} created (" . round($backup->size_bytes / 1024, 1) . " KB) — {$backup->offserver_status}.");
+    }
+
+    public function downloadBackup(DbBackup $backup)
+    {
+        $path = "backups/{$backup->filename}";
+        if (!Storage::disk('local')->exists($path)) {
+            return back()->with('error', 'Backup file no longer exists on local disk (pruned by retention policy).');
+        }
+
+        return Storage::disk('local')->download($path, $backup->filename);
     }
 
     public function integrations()

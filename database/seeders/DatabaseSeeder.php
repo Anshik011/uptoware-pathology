@@ -72,6 +72,10 @@ class DatabaseSeeder extends Seeder
             'accreditation_status' => 'NABL ISO 15189:2022',
         ]);
 
+        User::whereIn('email', ['tech@pathology.uptoware.com', 'desk@pathology.uptoware.com'])
+            ->whereNull('branch_id')
+            ->update(['branch_id' => $mainBranch->id]);
+
         $cityBranch = Branch::create([
             'code' => 'BR-002',
             'name' => 'Indiranagar Collection & Stat Hub',

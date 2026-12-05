@@ -151,6 +151,27 @@
             </div>
 
             <div class="flex items-center gap-2 sm:gap-3">
+                @php
+                    $activeBranch = \App\Services\BranchContext::activeBranch();
+                    $allBranches = $currentUser?->isChiefPathologist() ? \App\Models\Branch::where('is_active', true)->get() : collect();
+                @endphp
+                @if($currentUser?->isChiefPathologist())
+                    <form method="POST" action="{{ route('branch.switch') }}" class="hidden sm:block">
+                        @csrf
+                        <select name="branch_id" onchange="this.form.submit()"
+                                class="px-2.5 py-1.5 rounded-lg border border-slate-200 bg-slate-50 text-xs font-semibold text-slate-700">
+                            <option value="all" @selected(!$activeBranch)>All Branches</option>
+                            @foreach($allBranches as $b)
+                                <option value="{{ $b->id }}" @selected($activeBranch?->id === $b->id)>{{ $b->code }} · {{ $b->name }}</option>
+                            @endforeach
+                        </select>
+                    </form>
+                @elseif($activeBranch)
+                    <span class="hidden sm:inline-flex items-center px-2.5 py-1 rounded-lg bg-teal-50 border border-teal-200 text-[11px] font-semibold text-teal-800">
+                        Branch: {{ $activeBranch->code }}
+                    </span>
+                @endif
+
                 <!-- Role Switcher Dropdown (for testing and role demonstration) -->
                 <div class="relative" id="roleSwitcherWrap">
                     <button type="button" onclick="document.getElementById('roleMenu').classList.toggle('hidden')"

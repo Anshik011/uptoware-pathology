@@ -14,14 +14,17 @@ use App\Models\LabReport;
 use App\Models\Patient;
 use App\Models\Payment;
 use App\Models\Sample;
+use App\Services\BranchContext;
 use Illuminate\Http\Request;
 
 class DashboardController extends Controller
 {
     public function index(Request $request)
     {
-        $branchId = $request->get('branch_id');
-        $branches = Branch::where('is_active', true)->get();
+        $branchId = BranchContext::activeBranchId() ?? $request->get('branch_id');
+        $branches = Branch::where('is_active', true)
+            ->when(BranchContext::activeBranchId(), fn ($q, $bid) => $q->where('id', $bid))
+            ->get();
 
         $patientQuery = Patient::where('is_merged', false);
         $appointmentQuery = Appointment::whereDate('scheduled_at', today());

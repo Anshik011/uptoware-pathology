@@ -56,6 +56,24 @@ class AuthController extends Controller
         return back()->with('error', 'Unable to switch to requested account.');
     }
 
+    public function switchBranch(Request $request)
+    {
+        if (!Auth::user()?->isChiefPathologist()) {
+            abort(403, 'Only Chief Pathologist can switch branches.');
+        }
+
+        $branchId = $request->input('branch_id');
+        if ($branchId === 'all' || empty($branchId)) {
+            $request->session()->forget('active_branch_id');
+            return back()->with('success', 'Branch scope set to All Branches.');
+        }
+
+        $branch = \App\Models\Branch::findOrFail((int) $branchId);
+        $request->session()->put('active_branch_id', $branch->id);
+
+        return back()->with('success', "Branch scope switched to {$branch->name}.");
+    }
+
     public function logout(Request $request)
     {
         $user = Auth::user();

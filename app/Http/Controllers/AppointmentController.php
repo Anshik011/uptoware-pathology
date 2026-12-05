@@ -8,6 +8,7 @@ use App\Models\Department;
 use App\Models\Doctor;
 use App\Models\Patient;
 use App\Models\Test;
+use App\Services\BranchContext;
 use App\Services\LabAudit;
 use Illuminate\Http\Request;
 
@@ -17,14 +18,16 @@ class AppointmentController extends Controller
     {
         $status = $request->get('status');
         $type = $request->get('type');
+        $branchId = BranchContext::activeBranchId();
         $appointments = Appointment::with(['branch', 'patient', 'doctor', 'department', 'test'])
+            ->when($branchId, fn ($q) => $q->where('branch_id', $branchId))
             ->when($status, fn ($q) => $q->where('status', $status))
             ->when($type, fn ($q) => $q->where('appointment_type', $type))
             ->orderByDesc('scheduled_at')
             ->paginate(15);
 
-        $branches = Branch::where('is_active', true)->get();
-        $patients = Patient::where('is_merged', false)->orderBy('name')->get();
+        $branches = Branch::where('is_active', true)->when($branchId, fn ($q) => $q->where('id', $branchId))->get();
+        $patients = Patient::where('is_merged', false)->when($branchId, fn ($q) => $q->where('branch_id', $branchId))->orderBy('name')->get();
         $doctors = Doctor::where('status', 'Active')->orderBy('name')->get();
         $departments = Department::orderBy('name')->get();
         $tests = Test::where('is_active', true)->orderBy('name')->get();

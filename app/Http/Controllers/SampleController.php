@@ -9,6 +9,8 @@ use App\Models\LabOrder;
 use App\Models\Patient;
 use App\Models\Sample;
 use App\Models\Test;
+use App\Services\BarcodeSvg;
+use App\Services\BranchContext;
 use App\Services\LabAudit;
 use Illuminate\Http\Request;
 
@@ -17,14 +19,22 @@ class SampleController extends Controller
     public function index(Request $request)
     {
         $status = $request->get('status');
+        $branchId = BranchContext::activeBranchId();
         $samples = Sample::with(['branch', 'patient', 'collector', 'transferredToBranch', 'labOrders.test'])
+            ->when($branchId, fn ($q) => $q->where('branch_id', $branchId))
             ->when($status, fn ($q) => $q->where('status', $status))
             ->latest()
             ->paginate(15);
 
-        $patients = Patient::where('is_merged', false)->orderBy('name')->get();
-        $branches = Branch::where('is_active', true)->get();
-        $collectors = Employee::whereIn('role', ['Phlebotomist', 'Technician'])->get();
+        $patients = Patient::where('is_merged', false)
+            ->when($branchId, fn ($q) => $q->where('branch_id', $branchId))
+            ->orderBy('name')->get();
+        $branches = Branch::where('is_active', true)
+            ->when($branchId, fn ($q) => $q->where('id', $branchId))
+            ->get();
+        $collectors = Employee::whereIn('role', ['Phlebotomist', 'Technician'])
+            ->when($branchId, fn ($q) => $q->where('branch_id', $branchId))
+            ->get();
         $tests = Test::where('is_active', true)->orderBy('name')->get();
 
         return view('samples.index', compact('samples', 'patients', 'branches', 'collectors', 'tests', 'status'));
@@ -83,6 +93,7 @@ class SampleController extends Controller
 
     public function updateStatus(Request $request, Sample $sample)
     {
+        BranchContext::authorizeBranch($sample->branch_id);
         $data = $request->validate([
             'status' => 'required|in:Registered,Collected,In-Transit,Received,Processing,Completed,Rejected,Disposed',
             'rejection_reason' => 'nullable|string',
@@ -103,12 +114,31 @@ class SampleController extends Controller
         return back()->with('success', "Sample {$sample->sample_id_code} updated to {$data['status']}.");
     }
 
+    public function printLabel(Sample $sample)
+    {
+        BranchContext::authorizeBranch($sample->branch_id);
+        $sample->load(['patient', 'branch', 'labOrders.test']);
+        $barcodeSvg = BarcodeSvg::render($sample->barcode_value);
+
+        return view('samples.label', compact('sample', 'barcodeSvg'));
+    }
+
     public function phlebotomy(Request $request)
     {
-        $collections = HomeCollection::with(['branch', 'patient', 'phlebotomist'])->latest()->paginate(15);
-        $phlebotomists = Employee::where('role', 'Phlebotomist')->get();
-        $patients = Patient::where('is_merged', false)->orderBy('name')->get();
-        $branches = Branch::where('is_active', true)->get();
+        $branchId = BranchContext::activeBranchId();
+        $collections = HomeCollection::with(['branch', 'patient', 'phlebotomist'])
+            ->when($branchId, fn ($q) => $q->where('branch_id', $branchId))
+            ->latest()
+            ->paginate(15);
+        $phlebotomists = Employee::where('role', 'Phlebotomist')
+            ->when($branchId, fn ($q) => $q->where('branch_id', $branchId))
+            ->get();
+        $patients = Patient::where('is_merged', false)
+            ->when($branchId, fn ($q) => $q->where('branch_id', $branchId))
+            ->orderBy('name')->get();
+        $branches = Branch::where('is_active', true)
+            ->when($branchId, fn ($q) => $q->where('id', $branchId))
+            ->get();
 
         return view('phlebotomy.index', compact('collections', 'phlebotomists', 'patients', 'branches'));
     }

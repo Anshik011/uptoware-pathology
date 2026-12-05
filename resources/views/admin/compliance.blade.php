@@ -23,6 +23,22 @@
                 <div class="text-emerald-700 font-semibold mt-1">Valid Until: {{ optional($doc->valid_until)->format('d M Y') }}</div>
             </div>
         @endforeach
+
+        <h2 class="text-base font-bold text-slate-900 mt-6 mb-3">Daily Off-Server DB Backups</h2>
+        @forelse($backups as $b)
+            <div class="p-3 rounded-lg bg-slate-50 border border-slate-100 mb-2 text-xs">
+                <div class="flex items-center justify-between gap-2">
+                    <span class="font-mono font-bold text-slate-800 truncate">{{ $b->filename }}</span>
+                    <a href="{{ route('admin.compliance.backup.download', $b) }}" class="text-teal-700 font-semibold hover:underline shrink-0">Download</a>
+                </div>
+                <div class="text-slate-500 mt-0.5">{{ round($b->size_bytes / 1024, 1) }} KB · {{ $b->created_at->format('d M, H:i') }}</div>
+                <div class="text-[11px] font-semibold mt-1 {{ str_starts_with($b->offserver_status, 'Uploaded') ? 'text-emerald-700' : 'text-amber-700' }}">
+                    {{ $b->offserver_status }}
+                </div>
+            </div>
+        @empty
+            <div class="text-xs text-slate-400">No database backups recorded yet.</div>
+        @endforelse
     </div>
 
     <div class="lg:col-span-2 bg-white rounded-xl border border-slate-200 overflow-hidden">

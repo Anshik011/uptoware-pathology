@@ -2,9 +2,14 @@
 @section('title', 'Doctors & Referrers')
 
 @section('content')
-<div class="mb-6">
-    <h1 class="text-2xl font-bold text-slate-900">Doctor & Referrer Management</h1>
-    <p class="text-sm text-slate-500">Doctor registration, specialization, hospital tie-ups, referral volume & digital report sharing.</p>
+<div class="mb-6 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+    <div>
+        <h1 class="text-2xl font-bold text-slate-900">Doctor & Referrer Management</h1>
+        <p class="text-sm text-slate-500">Doctor registration, specialization, hospital tie-ups, referral volume & digital report sharing.</p>
+    </div>
+    <a href="{{ route('network.doctors.settlements') }}" class="px-4 py-2 bg-teal-600 hover:bg-teal-700 text-white text-xs font-semibold rounded-lg shadow-xs w-fit">
+        Monthly Commission Settlement →
+    </a>
 </div>
 
 <div class="grid xl:grid-cols-3 gap-6">
