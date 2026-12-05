@@ -4,6 +4,8 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>@yield('title', 'Uptoware Pathology LIS') — Complete Diagnostic Lab Management</title>
+    <link rel="icon" type="image/png" href="{{ asset('favicon.png') }}">
+    <link rel="icon" href="{{ asset('favicon.ico') }}">
     @vite(['resources/css/app.css', 'resources/js/app.js'])
 </head>
 <body class="bg-slate-50 text-slate-800 antialiased selection:bg-teal-100 selection:text-teal-900">
@@ -56,15 +58,10 @@
 <div class="min-h-screen flex">
     <!-- Sidebar -->
     <aside id="sidebar" class="no-print fixed inset-y-0 left-0 z-40 w-64 bg-white border-r border-slate-200 flex flex-col transition-transform duration-200 -translate-x-full lg:translate-x-0">
-        <div class="h-16 px-5 flex items-center gap-3 border-b border-slate-200 shrink-0">
-            <div class="w-9 h-9 rounded-xl bg-gradient-to-br from-teal-600 to-cyan-600 flex items-center justify-center text-white shadow-sm">
-                <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-                    <path stroke-linecap="round" stroke-linejoin="round" d="M9 3v2m6-2v2M9 5h6l1 7.5a5 5 0 01-4 4.9v0a5 5 0 01-4-4.9L9 5zm-2 15h10" />
-                </svg>
-            </div>
+        <div class="h-16 px-5 flex items-center border-b border-slate-200 shrink-0">
             <div>
-                <div class="font-bold text-slate-900 tracking-tight leading-none">Uptoware <span class="text-teal-600">Pathology</span></div>
-                <div class="text-[11px] text-slate-500 mt-1 font-medium">Diagnostic Suite · NABL</div>
+                <img src="{{ asset('images/uptoware-logo.png') }}" alt="Uptoware" class="h-7 w-auto">
+                <div class="text-[11px] text-slate-500 mt-0.5 font-medium">Pathology LIS · NABL</div>
             </div>
         </div>
 

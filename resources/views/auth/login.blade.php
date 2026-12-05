@@ -4,18 +4,16 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Sign In — Uptoware Pathology LIS</title>
+    <link rel="icon" type="image/png" href="{{ asset('favicon.png') }}">
+    <link rel="icon" href="{{ asset('favicon.ico') }}">
     @vite(['resources/css/app.css', 'resources/js/app.js'])
 </head>
 <body class="min-h-screen bg-slate-50 text-slate-800 flex items-center justify-center p-4">
 <div class="w-full max-w-md">
     <div class="text-center mb-6">
-        <div class="w-12 h-12 rounded-2xl bg-gradient-to-br from-teal-600 to-cyan-600 flex items-center justify-center text-white shadow-sm mx-auto mb-3">
-            <svg class="w-7 h-7" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-                <path stroke-linecap="round" stroke-linejoin="round" d="M9 3v2m6-2v2M9 5h6l1 7.5a5 5 0 01-4 4.9v0a5 5 0 01-4-4.9L9 5zm-2 15h10" />
-            </svg>
-        </div>
-        <h1 class="text-2xl font-bold text-slate-900 tracking-tight">Uptoware <span class="text-teal-600">Pathology</span></h1>
-        <p class="text-sm text-slate-500 mt-1">NABL Diagnostic Laboratory Information System</p>
+        <img src="{{ asset('images/uptoware-logo.png') }}" alt="Uptoware" class="h-11 w-auto mx-auto mb-2">
+        <h1 class="text-lg font-bold text-slate-900 tracking-tight">Pathology <span class="text-teal-600">LIS</span></h1>
+        <p class="text-sm text-slate-500 mt-0.5">NABL Diagnostic Laboratory Information System</p>
     </div>
 
     <div class="bg-white rounded-2xl border border-slate-200 shadow-sm p-6 sm:p-8">
