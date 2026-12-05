@@ -77,7 +77,7 @@ class AdminController extends Controller
         }
         return response($csv, 200, [
             'Content-Type' => 'text/csv',
-            'Content-Disposition' => 'attachment; filename="patholab-finance-ledger.csv"',
+            'Content-Disposition' => 'attachment; filename="uptoware-pathology-finance-ledger.csv"',
         ]);
     }
 

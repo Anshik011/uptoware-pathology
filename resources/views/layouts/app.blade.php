@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>@yield('title', 'PathoLab LIS') — Complete Diagnostic Lab Management</title>
+    <title>@yield('title', 'Uptoware Pathology LIS') — Complete Diagnostic Lab Management</title>
     @vite(['resources/css/app.css', 'resources/js/app.js'])
 </head>
 <body class="bg-slate-50 text-slate-800 antialiased selection:bg-teal-100 selection:text-teal-900">
@@ -63,7 +63,7 @@
                 </svg>
             </div>
             <div>
-                <div class="font-bold text-slate-900 tracking-tight leading-none">PathoLab <span class="text-teal-600">LIS</span></div>
+                <div class="font-bold text-slate-900 tracking-tight leading-none">Uptoware <span class="text-teal-600">Pathology</span></div>
                 <div class="text-[11px] text-slate-500 mt-1 font-medium">Diagnostic Suite · NABL</div>
             </div>
         </div>
@@ -168,7 +168,7 @@
                         <div class="px-3 pb-2 text-[11px] text-slate-500 leading-tight">Switch between accounts to test role-based menu options and permissions.</div>
                         <form method="POST" action="{{ route('switch.role') }}" class="space-y-1 px-1.5">
                             @csrf
-                            <button type="submit" name="email" value="admin@patholab.local"
+                            <button type="submit" name="email" value="admin@pathology.uptoware.com"
                                     class="w-full text-left px-3 py-2 rounded-lg text-xs transition flex items-center justify-between {{ $currentUser?->isChiefPathologist() ? 'bg-purple-50 text-purple-900 font-bold border border-purple-200' : 'hover:bg-slate-50 text-slate-700' }}">
                                 <div>
                                     <div class="font-semibold text-slate-900">Dr. Ananya Sharma</div>
@@ -178,7 +178,7 @@
                                     <span class="text-purple-600 font-bold text-sm">✓</span>
                                 @endif
                             </button>
-                            <button type="submit" name="email" value="tech@patholab.local"
+                            <button type="submit" name="email" value="tech@pathology.uptoware.com"
                                     class="w-full text-left px-3 py-2 rounded-lg text-xs transition flex items-center justify-between {{ $currentUser?->isTechnician() ? 'bg-sky-50 text-sky-900 font-bold border border-sky-200' : 'hover:bg-slate-50 text-slate-700' }}">
                                 <div>
                                     <div class="font-semibold text-slate-900">Rohan Kulkarni</div>
@@ -188,7 +188,7 @@
                                     <span class="text-sky-600 font-bold text-sm">✓</span>
                                 @endif
                             </button>
-                            <button type="submit" name="email" value="desk@patholab.local"
+                            <button type="submit" name="email" value="desk@pathology.uptoware.com"
                                     class="w-full text-left px-3 py-2 rounded-lg text-xs transition flex items-center justify-between {{ $currentUser?->isFrontDesk() ? 'bg-emerald-50 text-emerald-900 font-bold border border-emerald-200' : 'hover:bg-slate-50 text-slate-700' }}">
                                 <div>
                                     <div class="font-semibold text-slate-900">Priya Nair</div>

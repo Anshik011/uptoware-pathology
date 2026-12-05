@@ -60,7 +60,7 @@ class AuthController extends Controller
     {
         $user = Auth::user();
         if ($user) {
-            LabAudit::log('User Logout', 'Authentication', $user->email, 'Signed out of PathoLab LIS', $user->name);
+            LabAudit::log('User Logout', 'Authentication', $user->email, 'Signed out of Uptoware Pathology LIS', $user->name);
         }
 
         Auth::logout();

@@ -16,7 +16,7 @@
     <!-- Lab Letterhead -->
     <div class="flex justify-between items-start border-b-2 border-teal-600 pb-4 mb-5">
         <div>
-            <div class="text-2xl font-bold text-teal-700 tracking-tight">PathoLab Diagnostic Center</div>
+            <div class="text-2xl font-bold text-teal-700 tracking-tight">Uptoware Pathology Diagnostic Center</div>
             <div class="text-xs text-slate-500 mt-0.5">{{ $labReport->labOrder->branch->name ?? 'Central Reference Lab' }} · NABL ISO 15189:2022 Accredited</div>
             <div class="text-xs text-slate-500">14 Medical Square, MG Road, Bengaluru · +91 80 4123 9000</div>
         </div>

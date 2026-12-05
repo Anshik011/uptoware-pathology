@@ -11,7 +11,7 @@
     <div class="lg:col-span-2 bg-white rounded-xl border border-slate-200 p-8 print-area">
         <div class="flex justify-between items-start border-b border-slate-200 pb-5 mb-5">
             <div>
-                <h1 class="text-xl font-bold text-teal-700">PathoLab Diagnostic Center</h1>
+                <h1 class="text-xl font-bold text-teal-700">Uptoware Pathology Diagnostic Center</h1>
                 <p class="text-xs text-slate-500">{{ $invoice->branch->name }} · {{ $invoice->branch->address }}</p>
                 <p class="text-xs text-slate-500">Phone: {{ $invoice->branch->phone }} · Lic: {{ $invoice->branch->license_number }}</p>
             </div>

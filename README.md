@@ -1,4 +1,4 @@
-# PathoLab LIS — Complete Diagnostic Laboratory Information System (Multi Branch)
+# Uptoware Pathology LIS — Complete Diagnostic Laboratory Information System (Multi Branch)
 
 A modern, full-featured Diagnostic Laboratory Information System (LIS) built with **Laravel 13**, **Tailwind CSS v4**, and **MySQL**. Designed for hospital networks, reference labs, and multi-branch diagnostic centers with NABL accreditation support.
 
@@ -40,8 +40,8 @@ A modern, full-featured Diagnostic Laboratory Information System (LIS) built wit
 
 ```bash
 # Clone the repository
-git clone https://github.com/webotapp-academy/pathology.git
-cd pathology
+git clone https://github.com/Anshik011/uptoware-pathology.git
+cd uptoware-pathology
 
 # Install PHP & JS dependencies
 composer install
@@ -68,9 +68,9 @@ php artisan serve
 ```
 
 ### 3. Demo Staff Logins (Password: `password`)
-- **Chief Pathologist**: `admin@patholab.local`
-- **Lab Technician**: `tech@patholab.local`
-- **Front Desk & Billing**: `desk@patholab.local`
+- **Chief Pathologist**: `admin@pathology.uptoware.com`
+- **Lab Technician**: `tech@pathology.uptoware.com`
+- **Front Desk & Billing**: `desk@pathology.uptoware.com`
 
 ---
 

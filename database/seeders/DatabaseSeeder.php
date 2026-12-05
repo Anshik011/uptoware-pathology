@@ -47,26 +47,26 @@ class DatabaseSeeder extends Seeder
     public function run(): void
     {
         User::firstOrCreate(
-            ['email' => 'admin@patholab.local'],
+            ['email' => 'admin@pathology.uptoware.com'],
             ['name' => 'Dr. Ananya Sharma', 'role' => 'Chief Pathologist', 'is_active' => true, 'password' => Hash::make('password')]
         );
         User::firstOrCreate(
-            ['email' => 'tech@patholab.local'],
+            ['email' => 'tech@pathology.uptoware.com'],
             ['name' => 'Rohan Kulkarni', 'role' => 'Lab Technician', 'is_active' => true, 'password' => Hash::make('password')]
         );
         User::firstOrCreate(
-            ['email' => 'desk@patholab.local'],
+            ['email' => 'desk@pathology.uptoware.com'],
             ['name' => 'Priya Nair', 'role' => 'Front Desk & Billing', 'is_active' => true, 'password' => Hash::make('password')]
         );
 
         // 1. Branches
         $mainBranch = Branch::create([
             'code' => 'BR-001',
-            'name' => 'PathoLab Central Reference Lab',
+            'name' => 'Uptoware Pathology Central Reference Lab',
             'address' => '14 Medical Square, MG Road',
             'city' => 'Bengaluru',
             'phone' => '+91 80 4123 9000',
-            'email' => 'central@patholab.local',
+            'email' => 'central@pathology.uptoware.com',
             'is_central' => true,
             'license_number' => 'KA-LAB-2026-00142',
             'accreditation_status' => 'NABL ISO 15189:2022',
@@ -78,7 +78,7 @@ class DatabaseSeeder extends Seeder
             'address' => '88 100 Feet Road, Indiranagar',
             'city' => 'Bengaluru',
             'phone' => '+91 80 4123 9055',
-            'email' => 'indiranagar@patholab.local',
+            'email' => 'indiranagar@pathology.uptoware.com',
             'is_central' => false,
             'license_number' => 'KA-LAB-2026-00198',
             'accreditation_status' => 'NABL Accredited',
@@ -90,7 +90,7 @@ class DatabaseSeeder extends Seeder
             'address' => '22 Bellary Road, Hebbal',
             'city' => 'Bengaluru',
             'phone' => '+91 80 4123 9088',
-            'email' => 'hebbal@patholab.local',
+            'email' => 'hebbal@pathology.uptoware.com',
             'is_central' => false,
             'license_number' => 'KA-LAB-2026-00215',
             'accreditation_status' => 'State Licenced',
@@ -128,37 +128,37 @@ class DatabaseSeeder extends Seeder
             'branch_id' => $mainBranch->id, 'department_id' => $departments['HAEM']->id,
             'employee_code' => 'EMP-001', 'name' => 'Dr. Ananya Sharma', 'role' => 'Pathologist',
             'qualification' => 'MD (Pathology)', 'license_no' => 'KMC-45821',
-            'phone' => '9845011101', 'email' => 'ananya@patholab.local', 'shift' => 'Morning (08:00 - 16:00)', 'joined_at' => '2023-03-15',
+            'phone' => '9845011101', 'email' => 'ananya@pathology.uptoware.com', 'shift' => 'Morning (08:00 - 16:00)', 'joined_at' => '2023-03-15',
         ]);
         $tech1 = Employee::create([
             'branch_id' => $mainBranch->id, 'department_id' => $departments['HAEM']->id,
             'employee_code' => 'EMP-002', 'name' => 'Rohan Kulkarni', 'role' => 'Technician',
             'qualification' => 'B.Sc MLT', 'license_no' => 'MLT-8812',
-            'phone' => '9845011102', 'email' => 'rohan@patholab.local', 'shift' => 'Morning (08:00 - 16:00)', 'joined_at' => '2024-01-10',
+            'phone' => '9845011102', 'email' => 'rohan@pathology.uptoware.com', 'shift' => 'Morning (08:00 - 16:00)', 'joined_at' => '2024-01-10',
         ]);
         $tech2 = Employee::create([
             'branch_id' => $mainBranch->id, 'department_id' => $departments['BIOC']->id,
             'employee_code' => 'EMP-003', 'name' => 'Sneha Deshmukh', 'role' => 'Technician',
             'qualification' => 'M.Sc Biochemistry', 'license_no' => 'MLT-9041',
-            'phone' => '9845011103', 'email' => 'sneha@patholab.local', 'shift' => 'Morning (08:00 - 16:00)', 'joined_at' => '2024-05-20',
+            'phone' => '9845011103', 'email' => 'sneha@pathology.uptoware.com', 'shift' => 'Morning (08:00 - 16:00)', 'joined_at' => '2024-05-20',
         ]);
         $phleb1 = Employee::create([
             'branch_id' => $mainBranch->id, 'department_id' => $departments['CLIN']->id,
             'employee_code' => 'EMP-004', 'name' => 'Manoj Kumar', 'role' => 'Phlebotomist',
             'qualification' => 'DMLT', 'license_no' => 'PHL-3321',
-            'phone' => '9845011104', 'email' => 'manoj@patholab.local', 'shift' => 'Early (06:30 - 14:30)', 'joined_at' => '2024-07-01',
+            'phone' => '9845011104', 'email' => 'manoj@pathology.uptoware.com', 'shift' => 'Early (06:30 - 14:30)', 'joined_at' => '2024-07-01',
         ]);
         $phleb2 = Employee::create([
             'branch_id' => $cityBranch->id, 'department_id' => $departments['CLIN']->id,
             'employee_code' => 'EMP-005', 'name' => 'Deepak Gowda', 'role' => 'Phlebotomist',
             'qualification' => 'DMLT', 'license_no' => 'PHL-3390',
-            'phone' => '9845011105', 'email' => 'deepak@patholab.local', 'shift' => 'Early (06:30 - 14:30)', 'joined_at' => '2025-02-12',
+            'phone' => '9845011105', 'email' => 'deepak@pathology.uptoware.com', 'shift' => 'Early (06:30 - 14:30)', 'joined_at' => '2025-02-12',
         ]);
         $radiologist = Employee::create([
             'branch_id' => $mainBranch->id, 'department_id' => $departments['RADI']->id,
             'employee_code' => 'EMP-006', 'name' => 'Dr. Arjun Verma', 'role' => 'Radiologist',
             'qualification' => 'MD (Radiodiagnosis)', 'license_no' => 'KMC-51904',
-            'phone' => '9845011106', 'email' => 'arjun@patholab.local', 'shift' => 'Day (09:00 - 17:00)', 'joined_at' => '2023-11-01',
+            'phone' => '9845011106', 'email' => 'arjun@pathology.uptoware.com', 'shift' => 'Day (09:00 - 17:00)', 'joined_at' => '2023-11-01',
         ]);
 
         foreach ([$pathologist, $tech1, $tech2, $phleb1, $phleb2, $radiologist] as $emp) {
@@ -775,7 +775,7 @@ class DatabaseSeeder extends Seeder
         $integrations = [
             ['Sysmex XN-1000 Interface', 'Analyzer', 'HL7 v2.5 (TCP/IP)', '192.168.10.21:5000', 'Connected', 'Bidirectional CBC & differential auto-import'],
             ['Roche Cobas c311 Interface', 'Analyzer', 'ASTM E1394', 'COM3 / 192.168.10.22:5001', 'Connected', 'Biochemistry auto-posting with barcode match'],
-            ['Orthanc PACS / DICOM Server', 'Imaging', 'DICOM / WADO-RS', 'pacs.patholab.local:8042', 'Connected', 'X-Ray, CT, MRI & Echo study linking'],
+            ['Orthanc PACS / DICOM Server', 'Imaging', 'DICOM / WADO-RS', 'pacs.pathology.uptoware.com:8042', 'Connected', 'X-Ray, CT, MRI & Echo study linking'],
             ['WhatsApp Business API', 'Messaging', 'REST Webhook', 'graph.facebook.com/v20.0', 'Connected', 'Automated PDF reports & appointment alerts'],
             ['Razorpay Payment Gateway', 'Payment', 'REST API', 'api.razorpay.com/v1', 'Sandbox', 'Online UPI/Card portal payments'],
             ['Tally Prime Accounting Sync', 'Accounting', 'XML / CSV Export', 'localhost:9000', 'Connected', 'Daily voucher & GST ledger export'],

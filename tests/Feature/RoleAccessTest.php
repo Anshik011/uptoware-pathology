@@ -27,7 +27,7 @@ class RoleAccessTest extends TestCase
 
     public function test_technician_cannot_access_billing_or_finance(): void
     {
-        $tech = User::where('email', 'tech@patholab.local')->first();
+        $tech = User::where('email', 'tech@pathology.uptoware.com')->first();
         $this->actingAs($tech);
 
         // Should be blocked from billing
@@ -50,7 +50,7 @@ class RoleAccessTest extends TestCase
 
     public function test_front_desk_cannot_access_departments_or_equipment(): void
     {
-        $desk = User::where('email', 'desk@patholab.local')->first();
+        $desk = User::where('email', 'desk@pathology.uptoware.com')->first();
         $this->actingAs($desk);
 
         // Should be blocked from departments
@@ -73,7 +73,7 @@ class RoleAccessTest extends TestCase
 
     public function test_admin_can_access_all_modules(): void
     {
-        $admin = User::where('email', 'admin@patholab.local')->first();
+        $admin = User::where('email', 'admin@pathology.uptoware.com')->first();
         $this->actingAs($admin);
 
         $this->get('/billing')->assertOk();

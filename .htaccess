@@ -1,0 +1,35 @@
+<IfModule mod_rewrite.c>
+    RewriteEngine On
+
+    # Prevent directory browsing
+    Options -Indexes
+
+    # Block access to hidden files and sensitive directories
+    RewriteRule (^|/)\.(?!well-known) - [F,L]
+    RewriteRule ^(\.env|composer\.(json|lock)|package\.(json|lock)|phpunit\.xml|Dockerfile|docker-compose\.yml|smoke-test\.sh) - [F,L,NC]
+    RewriteRule ^(app|bootstrap|config|database|resources|routes|storage/logs|tests)/ - [F,L,NC]
+
+    # Handle Authorization Header for APIs / Basic Auth
+    RewriteCond %{HTTP:Authorization} .
+    RewriteRule .* - [E=HTTP_AUTHORIZATION:%{HTTP:Authorization}]
+
+    # Redirect requests to /public if not already targeting it
+    RewriteCond %{REQUEST_URI} !^/public/
+    RewriteCond %{REQUEST_FILENAME} !-f
+    RewriteCond %{REQUEST_FILENAME} !-d
+    RewriteRule ^(.*)$ public/$1 [L]
+
+    # Ensure root domain request loads public/index.php
+    RewriteRule ^$ public/index.php [L]
+</IfModule>
+
+# Security: Block sensitive file extensions across any engine
+<FilesMatch "^(\.env|\.git|\.yml|\.yaml|composer\.(json|lock)|package\.(json|lock)|phpunit\.xml)$">
+    <IfModule mod_authz_core.c>
+        Require all denied
+    </IfModule>
+    <IfModule !mod_authz_core.c>
+        Order deny,allow
+        Deny from all
+    </IfModule>
+</FilesMatch>
