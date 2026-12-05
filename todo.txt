@@ -410,3 +410,11 @@ Particularly important for large diagnostic chains.
 - Payment gateway.
 - Accounting software integration.
 - Automated report notifications.
+
+27. Future Update: SaaS Agency Multi-Tenancy (Auto Subdomain per Client)
+- Tenants table (name, subdomain slug, logo, branding, plan, status).
+- tenant_id column + BelongsToTenant global scope across all core models.
+- IdentifyTenant subdomain resolution middleware (*.pathology.uptoware.com or *.uptoware.com).
+- Agency Super-Admin portal to manage clients, subscriptions, and status.
+- Self-serve client onboarding (auto-provisions tenant, default branch, admin user, test catalog, and subdomain).
+- Wildcard DNS/SSL or Hostinger API subdomain provisioning on client signup.
