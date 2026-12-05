@@ -4,7 +4,48 @@ if (($_GET['t'] ?? '') !== 'UpPathSetup2026x9') {
     exit('Forbidden');
 }
 
+set_time_limit(300);
+ini_set('memory_limit', '1024M');
+header('Content-Type: text/plain');
+
 $base = dirname(__DIR__);
+echo "PHP: " . PHP_VERSION . "\n";
+
+if (!file_exists($base . '/vendor/autoload.php')) {
+    $pharPath = $base . '/composer.phar';
+    if (!file_exists($pharPath)) {
+        echo "Downloading composer.phar...\n";
+        $pharData = file_get_contents('https://getcomposer.org/composer-stable.phar');
+        if (!$pharData) {
+            exit("Failed to download composer.phar\n");
+        }
+        file_put_contents($pharPath, $pharData);
+    }
+
+    echo "Running composer install --no-dev...\n";
+    putenv('COMPOSER_HOME=' . $base . '/storage/composer');
+    @mkdir($base . '/storage/composer', 0755, true);
+    chdir($base);
+
+    require 'phar://' . $pharPath . '/vendor/autoload.php';
+    $input = new Symfony\Component\Console\Input\ArrayInput([
+        'command' => 'install',
+        '--no-dev' => true,
+        '--optimize-autoloader' => true,
+        '--no-interaction' => true,
+        '--no-scripts' => true,
+    ]);
+    $output = new Symfony\Component\Console\Output\BufferedOutput();
+    $application = new Composer\Console\Application();
+    $application->setAutoExit(false);
+    $exitCode = $application->run($input, $output);
+    echo $output->fetch() . "\nComposer exit: $exitCode\n";
+    if ($exitCode !== 0 || !file_exists($base . '/vendor/autoload.php')) {
+        exit("Composer failed.\n");
+    }
+    @unlink($pharPath);
+}
+
 $envContent = <<<ENV
 APP_NAME="Uptoware Pathology"
 APP_ENV=production
@@ -54,12 +95,10 @@ $app = require_once $base . '/bootstrap/app.php';
 $kernel = $app->make(Illuminate\Contracts\Console\Kernel::class);
 
 $kernel->call('migrate', ['--force' => true, '--seed' => true]);
-$migrateOut = $kernel->output();
+echo "MIGRATE:\n" . $kernel->output() . "\n";
 
 $kernel->call('optimize');
-$optOut = $kernel->output();
+echo "OPTIMIZE:\n" . $kernel->output() . "\n";
 
 @unlink(__FILE__);
-
-header('Content-Type: text/plain');
-echo "MIGRATE:\n" . $migrateOut . "\nOPTIMIZE:\n" . $optOut . "\nDONE\n";
+echo "DONE\n";
